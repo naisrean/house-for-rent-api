@@ -85,7 +85,6 @@ Table house_posts {
   user_id bigint [not null]
   house_id bigint [not null]
   price decimal(12,2) [not null]
-  currency varchar(3) [not null, default: 'USD']
   rental_period enum('daily', 'weekly', 'monthly', 'yearly') [not null, default: 'monthly']
   status enum('pending', 'published') [not null, default: 'pending']
   published_at timestamp

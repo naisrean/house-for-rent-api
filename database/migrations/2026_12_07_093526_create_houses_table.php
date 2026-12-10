@@ -13,7 +13,16 @@ return new class extends Migration
     {
         Schema::create('houses', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('category_id')->constrained('categories')->restrictOnDelete();
+            $table->foreignId('location_id')->constrained('locations')->restrictOnDelete();
+            $table->string('title' , 200);
+            $table->text('description')->nullable();
+            $table->decimal('length' , 10,2);
+            $table->decimal('width' , 10,2);
             $table->timestamps();
+
+            $table->index('category_id');
+            $table->index('location_id');
         });
     }
 
