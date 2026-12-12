@@ -78,7 +78,7 @@ Table houses {
     category_id
     location_id
   }
-}
+}+
 
 Table house_posts {
   id bigint [pk, increment]

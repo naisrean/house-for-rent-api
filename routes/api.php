@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\LocationApiController;
 use App\Http\Controllers\Api\HouseApiController;
+use App\Http\Controllers\Api\NotificationApiController;
+use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -43,7 +46,36 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     Route::get('/getVillage' , 'village');
 // });
 
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
 
+// Protected routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    // =========== Profile ===========
+    Route::get('/profile', [UserApiController::class, 'profile']);
+    Route::put('/profile', [UserApiController::class, 'updateProfile']);
+    Route::post('/profile/password', [UserApiController::class, 'changePassword']);
+    Route::post('/profile/image', [UserApiController::class, 'uploadProfileImage']);
+
+    // =========== House Posts ===========
+    Route::get('/house-posts', [UserApiController::class, 'myHousePosts']);
+    Route::post('/house-posts', [UserApiController::class, 'storeHousePost']);
+    Route::get('/house-posts/{id}', [UserApiController::class, 'showHousePost']);
+    Route::put('/house-posts/{id}', [UserApiController::class, 'updateHousePost']);
+    Route::delete('/house-posts/{id}', [UserApiController::class, 'destroyHousePost']);
+    Route::post('/house-posts/{id}/images', [UserApiController::class, 'storeHousePostImages']);
+    Route::delete('/house-posts/images/{imageId}', [UserApiController::class, 'destroyHousePostImage']);
+
+    // =========== Notifications ===========
+    Route::get('/notifications', [NotificationApiController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationApiController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [NotificationApiController::class, 'markAllAsRead']);
+    Route::get('/notifications/{id}', [NotificationApiController::class, 'show']);
+    Route::post('/notifications/{id}/read', [NotificationApiController::class, 'markAsRead']);
+    Route::delete('/notifications/{id}', [NotificationApiController::class, 'destroy']);
+});
 
 
 
