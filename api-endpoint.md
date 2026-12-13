@@ -216,7 +216,35 @@ Query params: `?is_read=0|1`, `?page=1`. Paginated (10 per page).
 
 ---
 
-## 6. Categories (public)
+## 6. Saved House Posts (auth)
+
+### List Saved Posts — `GET /saves`
+
+Paginated (10 per page). Each item includes `house_post` with `house`, `house.category`, `house.location`, and `house.images`.
+
+### Save a House Post — `POST /saves`
+
+```json
+{
+  "house_post_id": 1
+}
+```
+
+| Field | Type | Rules |
+|---|---|---|
+| house_post_id | integer | required, exists:house_posts,id |
+
+Returns `201`. A user cannot save the same post twice (`422` if already saved).
+
+### View One Saved Post — `GET /saves/{id}`
+
+### Unsave a House Post — `DELETE /saves/{id}`
+
+Deletes the save record (owner only).
+
+---
+
+## 7. Categories (public)
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -240,7 +268,7 @@ Query params: `?is_read=0|1`, `?page=1`. Paginated (10 per page).
 
 ---
 
-## 7. Locations (public)
+## 8. Locations (public)
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -268,7 +296,7 @@ Only `province` is required; all other fields are nullable.
 
 ---
 
-## 8. Houses (public)
+## 9. Houses (public)
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -326,18 +354,22 @@ Only `province` is required; all other fields are nullable.
 | 19 | GET | `/notifications/{id}` | Yes |
 | 20 | POST | `/notifications/{id}/read` | Yes |
 | 21 | DELETE | `/notifications/{id}` | Yes |
-| 22 | GET | `/category` | No |
-| 23 | POST | `/category` | No |
-| 24 | GET | `/category/{id}` | No |
-| 25 | PUT/PATCH | `/category/{id}` | No |
-| 26 | DELETE | `/category/{id}` | No |
-| 27 | GET | `/location` | No |
-| 28 | POST | `/location` | No |
-| 29 | GET | `/location/{id}` | No |
-| 30 | PUT/PATCH | `/location/{id}` | No |
-| 31 | DELETE | `/location/{id}` | No |
-| 32 | GET | `/house` | No |
-| 33 | POST | `/house` | No |
-| 34 | GET | `/house/{id}` | No |
-| 35 | PUT/PATCH | `/house/{id}` | No |
-| 36 | DELETE | `/house/{id}` | No |
+| 22 | GET | `/saves` | Yes |
+| 23 | POST | `/saves` | Yes |
+| 24 | GET | `/saves/{id}` | Yes |
+| 25 | DELETE | `/saves/{id}` | Yes |
+| 26 | GET | `/category` | No |
+| 27 | POST | `/category` | No |
+| 28 | GET | `/category/{id}` | No |
+| 29 | PUT/PATCH | `/category/{id}` | No |
+| 30 | DELETE | `/category/{id}` | No |
+| 31 | GET | `/location` | No |
+| 32 | POST | `/location` | No |
+| 33 | GET | `/location/{id}` | No |
+| 34 | PUT/PATCH | `/location/{id}` | No |
+| 35 | DELETE | `/location/{id}` | No |
+| 36 | GET | `/house` | No |
+| 37 | POST | `/house` | No |
+| 38 | GET | `/house/{id}` | No |
+| 39 | PUT/PATCH | `/house/{id}` | No |
+| 40 | DELETE | `/house/{id}` | No |

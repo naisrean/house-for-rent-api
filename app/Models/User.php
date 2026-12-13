@@ -71,6 +71,11 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
+    public function saves(): HasMany
+    {
+        return $this->hasMany(Save::class);
+    }
+
     public function getProfileImageUrlAttribute(): ?string
     {
         if (!$this->profile_image) {

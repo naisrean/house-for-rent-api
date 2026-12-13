@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\LocationApiController;
 use App\Http\Controllers\Api\HouseApiController;
 use App\Http\Controllers\Api\NotificationApiController;
+use App\Http\Controllers\Api\SaveApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -75,6 +76,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications/{id}', [NotificationApiController::class, 'show']);
     Route::post('/notifications/{id}/read', [NotificationApiController::class, 'markAsRead']);
     Route::delete('/notifications/{id}', [NotificationApiController::class, 'destroy']);
+
+    // =========== Saves ===========
+    Route::get('/saves', [SaveApiController::class, 'index']);
+    Route::post('/saves', [SaveApiController::class, 'store']);
+    Route::get('/saves/{id}', [SaveApiController::class, 'show']);
+    Route::delete('/saves/{id}', [SaveApiController::class, 'destroy']);
 });
 
 
