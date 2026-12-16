@@ -13,6 +13,7 @@ class HouseApiController extends Controller
       public function index()
     {
         $houses = House::with(['category', 'location'])
+            ->whereHas('posts', fn ($query) => $query->where('status', 'published'))
             ->latest()
             ->paginate(10);
 
@@ -26,6 +27,7 @@ class HouseApiController extends Controller
     public function show($id)
     {
         $house = House::with(['category', 'location'])
+            ->whereHas('posts', fn ($query) => $query->where('status', 'published'))
             ->find($id);
 
         if (!$house) {
@@ -167,3 +169,5 @@ class HouseApiController extends Controller
         ], 200);
     }
 }
+
+

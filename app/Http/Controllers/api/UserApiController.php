@@ -16,6 +16,7 @@ use Illuminate\Validation\Rule;
 
 class UserApiController extends Controller
 {
+
     // ============ Manage Profile ============
 
     public function profile(Request $request)
@@ -339,27 +340,6 @@ class UserApiController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Image deleted successfully',
-        ], 200);
-    }
-
-    // ============ Delete user (admin) ============
-
-    public function destroy($id)
-    {
-        $user = User::find($id);
-
-        if (!$user) {
-            return response()->json([
-                'status' => false,
-                'message' => 'User not found',
-            ], 404);
-        }
-
-        $user->delete();
-
-        return response()->json([
-            'status' => true,
-            'message' => 'User deleted successfully',
         ], 200);
     }
 

@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AdminApiController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\LocationApiController;
 use App\Http\Controllers\Api\HouseApiController;
+use App\Http\Controllers\Api\HousePostApiController;
 use App\Http\Controllers\Api\NotificationApiController;
 use App\Http\Controllers\Api\SaveApiController;
 use App\Http\Controllers\Api\UserApiController;
@@ -22,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'active'])->get('/user', function (Request $request) {
     return $request->user();
 });
 
@@ -51,7 +53,7 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // =========== Profile ===========
@@ -82,13 +84,29 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/saves', [SaveApiController::class, 'store']);
     Route::get('/saves/{id}', [SaveApiController::class, 'show']);
     Route::delete('/saves/{id}', [SaveApiController::class, 'destroy']);
+
+    // =========== Admin ===========
+    Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/users', [AdminApiController::class, 'users']);
+        Route::get('/houses', [AdminApiController::class, 'houses']);
+        Route::get('/house-posts', [AdminApiController::class, 'housePosts']);
+        Route::get('/house-posts/pending', [AdminApiController::class, 'pendingHousePosts']);
+        Route::post('/house-posts/{post}/publish', [AdminApiController::class, 'publishHousePost']);
+        Route::post('/house-posts/{post}/reject', [AdminApiController::class, 'rejectHousePost']);
+        Route::delete('/users/{user}', [AdminApiController::class, 'destroyUser']);
+    });
 });
 
 
+Route::apiResource('/category', CategoryApiController::class)->only(['index', 'show']);
+Route::apiResource('/location', LocationApiController::class)->only(['index', 'show']);
+Route::apiResource('/house', HouseApiController::class)->only(['index', 'show']);
+Route::apiResource('/posts', HousePostApiController::class)->only(['index', 'show']);
+// Route::get('/user', UserApiController::class)->only(['index']);
 
-Route::apiResource('/category' , CategoryApiController::class);
-
-Route::apiResource('/location' , LocationApiController::class);
-
-Route::apiResource('/house' , HouseApiController::class);
+Route::middleware(['auth:sanctum', 'active', 'admin'])->group(function () {
+    Route::apiResource('/category', CategoryApiController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('/location', LocationApiController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('/house', HouseApiController::class)->only(['store', 'update', 'destroy']);
+});
 
