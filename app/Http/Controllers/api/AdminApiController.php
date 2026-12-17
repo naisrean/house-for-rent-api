@@ -8,6 +8,7 @@ use App\Models\HousePost;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AdminApiController extends Controller
 {
@@ -19,6 +20,90 @@ class AdminApiController extends Controller
             'status' => true,
             'message' => 'Users retrieved successfully',
             'data' => $users,
+        ], 200);
+    }
+
+    public function showUser(User $user)
+    {
+        $user->loadCount(['housePosts', 'saves'])->load([
+            'housePosts.house.category',
+            'housePosts.house.location',
+            'housePosts.house.images',
+            'saves.housePost.house.category',
+            'saves.housePost.house.location',
+            'saves.housePost.house.images',
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'User retrieved successfully',
+            'data' => $user,
+        ], 200);
+    }
+
+    public function storeUser(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'phone' => 'nullable|string|max:20|unique:users,phone',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'role' => 'nullable|in:user,admin',
+            'status' => 'nullable|in:active,inactive,blocked',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'phone' => $validated['phone'] ?? null,
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => $validated['role'] ?? 'user',
+            'status' => $validated['status'] ?? 'active',
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'User created successfully',
+            'data' => $user,
+        ], 201);
+    }
+
+    public function updateUser(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:150',
+            'phone' => 'sometimes|nullable|string|max:20|unique:users,phone,' . $user->id,
+            'email' => 'sometimes|required|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'sometimes|required|string|min:8|confirmed',
+            'role' => 'sometimes|required|in:user,admin',
+            'status' => 'sometimes|required|in:active,inactive,blocked',
+        ]);
+
+        if ($user->id === $request->user()->id) {
+            if (isset($validated['role']) && $validated['role'] !== $user->role) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'You cannot change your own role',
+                ], 422);
+            }
+            if (isset($validated['status']) && $validated['status'] !== 'active') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'You cannot deactivate your own account',
+                ], 422);
+            }
+        }
+
+        if (isset($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($validated);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'User updated successfully',
+            'data' => $user->fresh(),
         ], 200);
     }
 

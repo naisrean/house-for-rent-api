@@ -88,6 +88,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     // =========== Admin ===========
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/users', [AdminApiController::class, 'users']);
+        Route::post('/users', [AdminApiController::class, 'storeUser']);
+        Route::get('/users/{user}', [AdminApiController::class, 'showUser']);
+        Route::put('/users/{user}', [AdminApiController::class, 'updateUser']);
+        Route::patch('/users/{user}', [AdminApiController::class, 'updateUser']);
         Route::get('/houses', [AdminApiController::class, 'houses']);
         Route::get('/house-posts', [AdminApiController::class, 'housePosts']);
         Route::get('/house-posts/pending', [AdminApiController::class, 'pendingHousePosts']);
